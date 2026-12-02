@@ -41,6 +41,12 @@ Import the panel CSV and any public-input CSV. Map the state variables, actual a
 
 The [command and equation reference](https://github.com/ivyyangxq/gq-tool/blob/main/docs/COMMANDS.md) connects the paper's calculations to the buttons, Python calls and output fields.
 
+## Diagnostic map and reading guide
+
+[Download the two-page PDF](https://github.com/ivyyangxq/gq-tool/releases/download/v1.0.3/GQ_Toolbox_Diagnostic_Tree.pdf) or [view it in the repository](https://github.com/ivyyangxq/gq-tool/blob/main/docs/figures/GQ_Toolbox_Diagnostic_Tree.pdf).
+
+The map and reading guide show the comparison branches, what each holds fixed, and how to interpret their differences.
+
 ## Documentation
 
 - [Installation](https://github.com/ivyyangxq/gq-tool/blob/main/docs/INSTALL.md)
