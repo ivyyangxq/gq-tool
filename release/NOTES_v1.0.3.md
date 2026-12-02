@@ -1,5 +1,5 @@
-# GQ Tool 1.0.3 for Python
+GQ Toolbox helps detect regime changes in dynamic economic models, especially changes in transition laws. It uses online learning to help restore control performance impaired by these changes.
 
-The MIT-licensed Python distribution includes an English-language workbench, notebook and documentation. Install the wheel with pip and launch `gq-tool`, or build from the source archive. See the [Python guide](../docs/START_HERE.md).
+The toolbox accompanies [*Prediction Is Not Control*](https://xueqingyang.com/research/#prediction-is-not-control).
 
-Validation ran the controlled CM workflow for 24 decisions with a fixed reward and recomputed source evidence, then checked repair, checkpoints and the two-period ABCD comparison. The [one-seed test guide](../docs/ONE_SEED_TEST.md) describes what this exercise verifies.
+[How to install and use](https://github.com/ivyyangxq/gq-tool/blob/main/README.md) · [Download README](https://github.com/ivyyangxq/gq-tool/releases/download/v1.0.3/README.md) · [Methods and bandit diagrams (PDF)](https://github.com/ivyyangxq/gq-tool/releases/download/v1.0.3/GQ_toolbox_methods_and_bandits.pdf)

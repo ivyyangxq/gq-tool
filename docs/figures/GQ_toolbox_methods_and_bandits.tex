@@ -1,0 +1,70 @@
+\documentclass[11pt,aspectratio=169]{beamer}
+\usepackage{amsmath,amssymb,booktabs,tikz,array}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ivy}{HTML}{315B4C}
+\definecolor{sage}{HTML}{EAF1ED}
+\definecolor{ink}{HTML}{25312B}
+\definecolor{graytext}{HTML}{66736C}
+\definecolor{pale}{HTML}{F3F5F4}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=ivy}
+\setbeamercolor{frametitle}{fg=ivy}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{frametitle}{\vspace{2mm}\insertframetitle\par\vspace{1mm}{\color{sage}\rule{\linewidth}{.8pt}}}
+\tikzset{card/.style={draw=none,fill=sage,rounded corners=2pt,align=center,inner sep=6pt},arr/.style={-{Latex[length=2mm]},draw=ivy,line width=.9pt},lab/.style={font=\small,text=graytext,align=center}}
+\newcommand{\figurenote}[1]{\vspace{2mm}\par{\small\color{graytext}#1}}
+\hyphenpenalty=10000\exhyphenpenalty=10000
+\begin{document}
+\begin{frame}{How G-VFI and offline / online GQ enter the toolbox}
+\centering
+{\color{graytext}Fit G; specify the payoff, support, discount and planning horizon}
+\par\vspace{2mm}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[card,text width=3.5cm,minimum height=1.7cm,font=\small] (dp) at (0,0){\textbf{G-VFI}\\[2mm]Value Function\\Iteration\\Fixed fitted problem\\$V(X)=\max_a Q(X,a)$};
+\node[card,text width=3.5cm,minimum height=1.7cm,font=\small] (off) at (4.7,0){\textbf{Offline GQ}\\[2mm]Fixed fitted problem\\Action-value recursion\\Current inputs still change};
+\node[card,text width=3.5cm,minimum height=1.7cm,font=\small] (on) at (9.4,0){\textbf{Online GQ}\\[2mm]Refresh the transition fit\\Action-value recursion\\Use released observations};
+\draw[arr,<->](dp.east)--(off.west);
+\draw[arr,<->](off.east)--(on.west);
+\node[lab,anchor=north,text width=4.0cm] at (2.35,-1.75){Same Bellman problem\\Compare solvers};
+\node[lab,anchor=north,text width=4.0cm] at (7.05,-1.75){Same information\\Compare updating};
+\end{tikzpicture}
+\par\vspace{1mm}
+\figurenote{Both versions compare actions through Q. Offline keeps the initial transition fit; online updates it between decision dates using released outcomes.}
+\end{frame}
+\begin{frame}{Four bandits: change one dimension at a time}
+\centering
+{\color{graytext}Same starting point, paired innovations and evaluation target}
+\par\vspace{3mm}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[lab] at (2.2,2.15){Action tape $a_t$};
+\node[lab] at (8.5,2.15){Fixed action $a_0$};
+\node[lab,anchor=east] at (.2,1.0){Latent tape $Z_t$};
+\node[lab,anchor=east] at (.2,-1.15){Fixed latent $Z_0$};
+\node[card,font=\small,text width=3cm,minimum height=1.35cm] (a) at (2.2,1.0){\textbf{Bandit A: main}\\[2mm]$(a_t,Z_t)$};
+\node[card,font=\small,text width=3cm,minimum height=1.35cm] (b) at (8.5,1.0){\textbf{Bandit B: fix action}\\[2mm]$(a_0,Z_t)$};
+\node[card,font=\small,text width=3cm,minimum height=1.35cm] (c) at (2.2,-1.15){\textbf{Bandit C: fix latent}\\[2mm]$(a_t,Z_0)$};
+\node[card,font=\small,text width=3cm,minimum height=1.35cm] (d) at (8.5,-1.15){\textbf{Bandit D: fix both}\\[2mm]$(a_0,Z_0)$};
+\draw[arr,<->](a.east)--node[above,font=\small]{Same $Z_t$}(b.west);
+\draw[arr,<->](c.east)--node[above,font=\small]{Same $Z_0$}(d.west);
+\draw[arr,<->](a.south)--node[right,font=\small]{Same $a_t$}(c.north);
+\draw[arr,<->](b.south)--node[right,font=\small]{Same $a_0$}(d.north);
+\end{tikzpicture}
+\par\vspace{2mm}
+\(\text{Interaction}=Y_A-Y_B-Y_C+Y_D\)
+\figurenote{$Y$: one declared prediction or return target. Replay A's action / latent tapes in the paired branches; other states evolve. Fixing proxy $w$ is a separate input intervention, not fixing true $Z$.}
+\end{frame}
+\begin{frame}{Which bandit comparison answers which question?}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{6.3cm}}\toprule Compare & Hold common & Measure\\\midrule
+A versus B & Latent tape $Z_t$ & Action-path effect with evolving latent\\[2mm]
+C versus D & Latent level $Z_0$ & Action-path effect with fixed latent\\[2mm]
+A versus C & Action tape $a_t$ & Latent-path effect with changing actions\\[2mm]
+B versus D & Fixed action $a_0$ & Latent-path effect with fixed action\\\bottomrule
+\end{tabular}
+\par\vspace{4mm}
+\(Y_A-Y_D=(Y_B-Y_D)+(Y_C-Y_D)+\underbrace{Y_A-Y_B-Y_C+Y_D}_{\text{interaction}}\)
+\figurenote{Use the same fit for input effects. Multi-period contrasts include state feedback. Action ranking needs the same qualified candidate set and continuation rule. A nonzero contrast alone does not establish a structural switch or its source.}
+\end{frame}
+\end{document}
