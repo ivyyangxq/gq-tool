@@ -2,4 +2,4 @@ GQ Toolbox helps detect regime changes in dynamic economic models, especially ch
 
 The toolbox accompanies [*Prediction Is Not Control*](https://xueqingyang.com/research/#prediction-is-not-control).
 
-[How to install and use](https://github.com/ivyyangxq/gq-tool/blob/main/README.md) · [Download README](https://github.com/ivyyangxq/gq-tool/releases/download/v1.0.3/README.md) · [Methods and bandit diagrams (PDF)](https://github.com/ivyyangxq/gq-tool/releases/download/v1.0.3/GQ_toolbox_methods_and_bandits.pdf)
+[How to install and use](https://github.com/ivyyangxq/gq-tool/blob/main/README.md) · [Download README](https://github.com/ivyyangxq/gq-tool/releases/download/v1.0.3/README.md)

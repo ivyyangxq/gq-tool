@@ -41,12 +41,6 @@ Import the panel CSV and any public-input CSV. Map the state variables, actual a
 
 The [command and equation reference](https://github.com/ivyyangxq/gq-tool/blob/main/docs/COMMANDS.md) connects the paper's calculations to the buttons, Python calls and output fields.
 
-## Methods and bandit comparison diagrams
-
-[Download the three-page PDF](https://github.com/ivyyangxq/gq-tool/releases/download/v1.0.3/GQ_toolbox_methods_and_bandits.pdf) or [view it in the repository](https://github.com/ivyyangxq/gq-tool/blob/main/docs/figures/GQ_toolbox_methods_and_bandits.pdf).
-
-The diagrams explain G-VFI, Offline GQ and Online GQ, followed by the four paired bandit comparisons: the main path, fixed action, fixed latent state and both fixed. They show what each comparison holds common and what it measures. The PDF distinguishes a structural simulator's latent-state intervention from holding an observed public proxy fixed.
-
 ## Documentation
 
 - [Installation](https://github.com/ivyyangxq/gq-tool/blob/main/docs/INSTALL.md)
