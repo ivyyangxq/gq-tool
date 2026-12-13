@@ -6,11 +6,21 @@ from pinc_toolbox.tool.persistence import save_checkpoint,load_checkpoint
 from pinc_toolbox.tool.abcd_v1 import run_abcd
 from pinc_toolbox.controlled_product import _load
 from pinc_toolbox.product import demo_data
+from pinc_toolbox.product_cli import execute
 basepanel,basepublic,mapping=demo_data();inputs=Path(tempfile.mkdtemp());basepanel.to_csv(inputs/'panel.csv',index=False);basepublic.to_csv(inputs/'public.csv',index=False)
-facade=launch_tool(show=False);ui=facade['ui'];ui.example.value=False;ui.panel_path.value=str(inputs/'panel.csv');ui.macro_path.value=str(inputs/'public.csv');ui._load()
+facade=launch_tool(show=False);ui=facade['ui']
+assert not ui.example.value
+ui.panel_path.value=str(inputs/'panel.csv');ui.macro_path.value=str(inputs/'public.csv')
+ui.example.value=True;ui._load();ui._configure()
+demo_history=ui.history
+assert demo_history.attrs['input_origin']=='built_in_simulation'
+ui.example.value=False;ui._configure()
+assert ui.history is demo_history and not ui.mapping_box.children and not ui.settings_box.children
+ui._load()
 for key,value in mapping.items():ui.columns[key].value=value
 ui.macro_value.value='macro_W';ui.macro_release.value='publication';ui._configure();wizard=facade['reward']['wizard']
 assert wizard is not None
+assert ui.history.attrs['input_origin']=='supplied_csv'
 wizard.action_meaning.value='same_logged_action';wizard.variable_button.click()
 wizard.expression.value='x-cost*a*a';wizard.form_button.click();wizard.parameters['cost']['kind'].value='parameter';wizard.parameters['cost']['value'].value='2';wizard.ack.value=True;wizard.confirm_button.click();assert wizard.confirmed is not None
 ui._initialize();assert ui.session is not None
@@ -19,6 +29,15 @@ path=Path(tempfile.mkdtemp())/'checkpoint.gq';save_checkpoint(ui.session,path);s
 # Both original and restored execute the same next release.
 a=ui.session.advance();b=s.advance();assert a['recommended_action']==b['recommended_action'] and a['status']==b['status']
 facade['persistence']['checkpoint_path'].value=str(path);facade['persistence']['resume'].click();assert ui.session.next_date==load_checkpoint(path).next_date
+facade['persistence']['ingest'].click()
+assert ui.session.history.attrs['input_origin']=='supplied_csv'
+assert ui.session.history.attrs['last_ingested_files']['panel']==str(inputs/'panel.csv')
+demo_export = execute({'demo': True, 'operations': [
+    {'action': 'advance'},
+    {'action': 'export', 'directory': 'demo-export'},
+]}, directory=inputs)
+assert demo_export['report']['data_provenance']['input_origin'] == 'built_in_simulation'
+assert pd.read_csv(inputs/'demo-export/timeline.csv')['input_origin'].tolist() == ['built_in_simulation']
 root=Path(sys.modules['pinc_toolbox'].__file__).parent/'_resources'
 original=_load('installed_original',root/'DGP/RND/02_state_dependent_local/model_source_v004/environment.py')
 roundmod=_load('installed_round',root/'experiments/round_coefficient_precision128_20261110/run_round.py')

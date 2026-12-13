@@ -7,7 +7,7 @@ Create an environment with Python 3.10 or later and install the wheel (pip resol
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install /path/to/gq_tool-1.0.3-py3-none-any.whl
+python -m pip install /path/to/gq_tool-1.0.4-py3-none-any.whl
 gq-tool --check
 gq-tool
 ```

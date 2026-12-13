@@ -1,19 +1,11 @@
 """One-entry isolated product facade, ready for the final main notebook merge."""
 from pathlib import Path
-import hashlib
 import json
 import numpy as np
 from sklearn.neighbors import NearestNeighbors
 from pinc_toolbox.product_ui import GQTool
 from .reward_wizard_v1 import install_reward_wizard
 from .abcd_v1 import install_abcd
-
-
-def _sha_file(path):
-    h=hashlib.sha256()
-    with Path(path).open('rb') as f:
-        for block in iter(lambda:f.read(4*1024**2),b''):h.update(block)
-    return h.hexdigest()
 
 
 def install_geometry_and_provenance(ui,root):
@@ -24,11 +16,6 @@ def install_geometry_and_provenance(ui,root):
         ui.history.attrs['column_mapping']={key:control.value for key,control in ui.columns.items()}
         ui.history.attrs['public_series_mapping']={'value':ui.macro_value.value,'publication':ui.macro_release.value,
             'unit_key':ui.macro_key.value if ui.macro_scope.value=='unit_proxy' else None,'scope':ui.macro_scope.value}
-        if ui.example.value:
-            ui.history.attrs['input_files']={'source':'built-in engineering example; not scientific evidence'}
-        else:
-            ui.history.attrs['input_files']={key:{'path':str(Path(path).expanduser().resolve()),'sha256':_sha_file(Path(path).expanduser())}
-                for key,path in [('panel',ui.panel_path.value),('public_series',ui.macro_path.value)]}
         w=ui.w
         choice=w.Dropdown(options=[('Specify eta manually (null if unspecified)','manual'),
             ('Compute leave-one-out coverage from the learning prefix and fixed scales','prefix'),

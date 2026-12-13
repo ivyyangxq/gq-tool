@@ -6,8 +6,8 @@ The public distribution is Python. The target repository is [ivyyangxq/gq-tool](
 2. Validate metadata: `python -m twine check dist/*`.
 3. Install the wheel in a new environment and run tests outside the checkout.
 4. Push the reviewed source tree to the public GitHub repository.
-5. Create a version tag and GitHub Release for v1.0.3.
-6. Attach `gq_tool-1.0.3-py3-none-any.whl`, `gq_tool-1.0.3.tar.gz` and the Python `SHA256SUMS.txt`. Use [the release notes](../release/NOTES_v1.0.3.md) to describe the distribution and validation.
+5. Create a version tag and a corresponding GitHub Release.
+6. Attach the matching wheel, source distribution and Python `SHA256SUMS.txt`. Describe the changes and validation in the release notes.
 7. Inspect actual GitHub Actions results; configured CI is not evidence of a successful remote run.
 
 Do not commit build directories, local checkpoints, raw acquisition logs, credentials or environment files. The GitHub source tree and release assets serve different purposes; release binaries do not belong in normal source commits.

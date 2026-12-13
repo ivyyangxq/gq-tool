@@ -25,7 +25,11 @@ def main():
         from .product import demo_data,demo_settings
         target=a.copy_example;target.mkdir(parents=True,exist_ok=False)
         panel,public,mapping=demo_data();panel.to_csv(target/'panel.csv',index=False,float_format='%.17g');public.to_csv(target/'public.csv',index=False,float_format='%.17g')
-        (target/'settings.json').write_text(json.dumps({'panel_mapping':mapping,'public_value':'macro_W','public_release':'publication','settings':demo_settings()},indent=2))
+        (target/'settings.json').write_text(json.dumps({
+            'input_origin': 'built_in_simulation', 'panel_mapping': mapping,
+            'public_value': 'macro_W', 'public_release': 'publication',
+            'settings': demo_settings(),
+        }, indent=2))
         for name in ['GQ_tool.ipynb','START_HERE.md']:shutil.copyfile(root/name,target/name)
         print('Starter folder:',target.resolve());return
     target=a.copy_notebook or Path(tempfile.mkdtemp(prefix='gq-tool-'))/'GQ_tool.ipynb'

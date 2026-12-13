@@ -1,11 +1,26 @@
 """Optional ipywidgets front end. All numerical work lives in product.py."""
 from __future__ import annotations
+import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from pandas.io.common import infer_compression
 from .product import PanelSession, prepare_panel, demo_data, demo_settings
 from .guided_gq import MODES
+
+
+def _read_input_csv(filename):
+    path = Path(filename).expanduser()
+    resolved = path.resolve()
+    contents = resolved.read_bytes()
+    # Parse the same bytes used for the existing file checksum.
+    frame = pd.read_csv(
+        BytesIO(contents), float_precision='round_trip',
+        compression=infer_compression(str(path), 'infer'),
+    )
+    return frame, {'path': str(resolved), 'sha256': hashlib.sha256(contents).hexdigest()}
 
 
 class GQTool:
@@ -14,15 +29,18 @@ class GQTool:
         from IPython.display import display, Markdown
         self.w, self.display, self.Markdown = w, display, Markdown
         self.session = None
+        self._loaded_provenance = None
         self.output = w.Output()
         self.panel_path = w.Text(description='Panel CSV',layout=w.Layout(width='85%'))
         self.macro_path = w.Text(description='Macro CSV',layout=w.Layout(width='85%'))
-        self.example = w.Checkbox(value=True,description='Use the built-in small example (not scientific evidence)')
+        self.example = w.Checkbox(value=False,description='Use the built-in small example (not scientific evidence)')
         load = w.Button(description='1 Load data and configure columns',button_style='info')
         load.on_click(self._load)
         self.mapping_box=w.VBox()
         self.settings_box=w.VBox()
         self.evidence_box=w.VBox()
+        for widget in (self.example, self.panel_path, self.macro_path):
+            widget.observe(self._discard_loaded_inputs, names='value')
         self.root=w.VBox([w.HTML('<h3>GQ Tool: external panel and separately released public W</h3>'),self.example,
                          self.panel_path,self.macro_path,load,self.mapping_box,self.settings_box,
                          self.evidence_box,self.output])
@@ -40,14 +58,30 @@ class GQTool:
                 print(f'{type(error).__name__}: {error}')
                 print('Correct the input and retry. Existing exports are preserved.')
 
+    def _discard_loaded_inputs(self, _=None):
+        self._loaded_provenance = None
+        self.mapping_box.children = ()
+        self.settings_box.children = ()
+
     def _load(self, _=None):
         def op():
-            if self.example.value:
-                self.panel,self.macro,defaults=demo_data()
+            self._discard_loaded_inputs()
+            example = self.example.value
+            if example:
+                panel, macro, defaults = demo_data()
+                provenance = {
+                    'input_origin': 'built_in_simulation',
+                    'input_files': {'source': 'built-in engineering example; not scientific evidence'},
+                }
             else:
-                self.panel=pd.read_csv(Path(self.panel_path.value).expanduser(),float_precision='round_trip')
-                self.macro=pd.read_csv(Path(self.macro_path.value).expanduser(),float_precision='round_trip')
-                defaults={}
+                panel, panel_file = _read_input_csv(self.panel_path.value)
+                macro, macro_file = _read_input_csv(self.macro_path.value)
+                provenance = {
+                    'input_origin': 'supplied_csv',
+                    'input_files': {'panel': panel_file, 'public_series': macro_file},
+                }
+                defaults = {}
+            self.panel, self.macro = panel, macro
             w=self.w
             labels={'path_id':'Unit ID','period':'Decision period','release_period':'Transition release period',
                     'state':'Current physical state','action':'Actual logged action','next_state':'Successor state',
@@ -56,25 +90,30 @@ class GQTool:
                 [(c,c) for c in self.panel.columns],value=defaults.get(key,None) if key=='previous_action' else
                 defaults.get(key,self.panel.columns[0]),description=label,style={'description_width':'140px'},
                 layout=w.Layout(width='90%')) for key,label in labels.items()}
-            self.macro_value=w.Dropdown(options=list(self.macro),value='macro_W' if self.example.value else self.macro.columns[0],description='Public value')
-            self.macro_release=w.Dropdown(options=list(self.macro),value='publication' if self.example.value else self.macro.columns[0],description='Publication period')
+            self.macro_value=w.Dropdown(options=list(self.macro),value='macro_W' if example else self.macro.columns[0],description='Public value')
+            self.macro_release=w.Dropdown(options=list(self.macro),value='publication' if example else self.macro.columns[0],description='Publication period')
             self.macro_scope=w.Dropdown(options=[('Common public W','common'),('Unit-specific public proxy (not common W)','unit_proxy')],description='Public input scope',layout=w.Layout(width='95%'))
             self.macro_key=w.Dropdown(options=list(self.macro),description='Proxy unit key')
+            source = w.Label(value='Loaded the built-in simulated example.' if example else 'Loaded the supplied CSV files.')
             configure=w.Button(description='2 Confirm mappings and timeline',button_style='info')
             configure.on_click(self._configure)
-            self.mapping_box.children=[w.HTML('<b>Map columns</b>: actions are actual executed values. Distinguish common W from unit-specific public proxies; neither is a latent truth.'),*self.columns.values(),self.macro_value,self.macro_release,self.macro_scope,self.macro_key,configure]
-            self.settings_box.children=[];self.evidence_box.children=[];self.session=None
+            self.mapping_box.children=[w.HTML('<b>Map columns</b>: actions are actual executed values. Distinguish common W from unit-specific public proxies; neither is a latent truth.'),source,*self.columns.values(),self.macro_value,self.macro_release,self.macro_scope,self.macro_key,configure]
+            self._loaded_provenance = provenance
+            self.evidence_box.children=[];self.session=None
             self.display(self.panel.head()); self.display(self.macro.head())
         self._safe(op)
 
     def _configure(self, _=None):
         def op():
+            if self._loaded_provenance is None:
+                raise ValueError('Load the selected inputs before confirming the column mappings.')
             self.history=prepare_panel(self.panel,self.macro,{k:v.value for k,v in self.columns.items() if v.value is not None},
                                        self.macro_value.value,self.macro_release.value,
                                        macro_unit=self.macro_key.value if self.macro_scope.value=='unit_proxy' else None)
+            self.history.attrs.update(self._loaded_provenance)
             w=self.w;s=demo_settings()
             periods=sorted(self.history.period.unique());middle=periods[len(periods)//2]
-            example=self.example.value
+            example = self._loaded_provenance['input_origin'] == 'built_in_simulation'
             def number(key,label,value):
                 return w.IntText(value=int(value),description=label,style={'description_width':'150px'})
             self.fields={

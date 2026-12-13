@@ -600,15 +600,23 @@ class PanelSession:
         directory = Path(directory)
         directory.mkdir(parents=True,exist_ok=False)
         report = self.report()
+        timeline = pd.json_normalize(self.timeline, sep='.')
+        origin = report['data_provenance'].get('input_origin')
+        source_note = ''
+        if origin is not None:
+            timeline['input_origin'] = origin
+            source_note = f"Input origin: {origin.replace('_', ' ')}. "
         if compress:
             with gzip.open(directory/'report.json.gz','wt',encoding='utf-8',compresslevel=6) as handle:
                 json.dump(report,handle,allow_nan=False,separators=(',',':'))
-            pd.json_normalize(self.timeline,sep='.').to_csv(directory/'timeline.csv.gz',index=False,compression={'method':'gzip','compresslevel':6})
+            timeline.to_csv(directory/'timeline.csv.gz',index=False,compression={'method':'gzip','compresslevel':6})
         else:
             (directory/'report.json').write_text(json.dumps(report,indent=2,allow_nan=False)+'\n',encoding='utf-8')
-            pd.json_normalize(self.timeline,sep='.').to_csv(directory/'timeline.csv',index=False)
+            timeline.to_csv(directory/'timeline.csv',index=False)
         (directory/'README.md').write_text(
-            '# GQ tool run\n\nNative base GQ on released panel records; reward fixed. '
+            '# GQ tool run\n\n'
+            f'{source_note}'
+            'Native base GQ on released panel records; reward fixed. '
             'See report.json (or report.json.gz) for data/config/reward identity, vintages, source scope and missing qualifications. '
             'Finite fitted Q and geometry are not causal or economic recovery certificates.\n',encoding='utf-8')
         return directory
