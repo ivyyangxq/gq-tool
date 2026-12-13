@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+
+- Select the simulated example explicitly. Changing the input mode or a CSV path now requires a fresh load before confirming the mappings.
+- Bind provenance to the inputs read by the loader and include the input origin in JSON and CSV exports.
+
 ## 1.0.3 — 2026-11-15
 
 - Prepare the first GitHub publication with MIT licensing, standard wheel/source distributions, English documentation, notebook, examples and CI configuration.

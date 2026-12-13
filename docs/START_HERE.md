@@ -1,15 +1,15 @@
 # GQ Tool for Python and Jupyter
 
-The Python 1.0.3 distribution provides a Jupyter workbench and a Python API for fitting GQ on released panel transitions, evaluating actions under a fixed payoff and running evidence-based diagnostics. The [command and equation reference](COMMANDS.md) maps the paper's equations to the buttons, API calls and output fields used here.
+The Python distribution provides a Jupyter workbench and a Python API for fitting GQ on released panel transitions, evaluating actions under a fixed payoff and running evidence-based diagnostics. The [command and equation reference](COMMANDS.md) maps the paper's equations to the buttons, API calls and output fields used here.
 
 ## Install and run the starter example
 
-1. From the directory containing `gq_tool-1.0.3-py3-none-any.whl`, install with Python 3.10 or later. pip resolves NumPy, SciPy, pandas, scikit-learn, the Jupyter and widget packages, and cloudpickle. The complete version requirements are in [pyproject.toml](../pyproject.toml).
+1. From the directory containing `gq_tool-1.0.4-py3-none-any.whl`, install with Python 3.10 or later. pip resolves NumPy, SciPy, pandas, scikit-learn, the Jupyter and widget packages, and cloudpickle. The complete version requirements are in [pyproject.toml](../pyproject.toml).
 
    ```sh
    python3 -m venv .venv
    . .venv/bin/activate
-   python -m pip install ./gq_tool-1.0.3-py3-none-any.whl
+   python -m pip install ./gq_tool-1.0.4-py3-none-any.whl
    gq-tool --check
    gq-tool --copy-example gq-starter
    ```
@@ -18,7 +18,7 @@ The Python 1.0.3 distribution provides a Jupyter workbench and a Python API for 
 
 2. Run `gq-tool` to open a notebook with a kernel bound to that environment. Run the launch cell with **Shift+Enter**. Jupyter prints a local URL if the browser needs to be opened manually. `--check` constructs the menus and exits.
 
-3. Keep **Use the built-in small example** selected. Click **1 Load data and configure columns** and **2 Confirm mappings and timeline**. Keep the observed-input mode and the example's dates, grid and discount. Select **Same action as the mapped historical actual action; optimize candidate values**, keep aliases `x` and `a`, and click **3a Confirm selected inputs and choice**. Enter `x-cost*a*a`, click **3b Confirm function form**, set `cost` to a fixed numerical parameter with value `2`, tick the confirmation checkbox and click **3c Confirm all parameters and fix reward**.
+3. Select **Use the built-in small example**. Click **1 Load data and configure columns** and **2 Confirm mappings and timeline**. Keep the observed-input mode and the example's dates, grid and discount. Select **Same action as the mapped historical actual action; optimize candidate values**, keep aliases `x` and `a`, and click **3a Confirm selected inputs and choice**. Enter `x-cost*a*a`, click **3b Confirm function form**, set `cost` to a fixed numerical parameter with value `2`, tick the confirmation checkbox and click **3c Confirm all parameters and fix reward**.
 
 4. Click **4 Create fixed-objective session** and **Advance one period**. The example estimates from historical releases and produces a recommendation at date 0. The tested notebook controls showed `available`, recorded action `0.07` and recommendation `0.08` in separate columns.
 
@@ -43,6 +43,8 @@ history = prepare_panel(
     pd.read_csv(starter / "public.csv", float_precision="round_trip"),
     spec["panel_mapping"], spec["public_value"], spec["public_release"],
 )
+if "input_origin" in spec:
+    history.attrs["input_origin"] = spec["input_origin"]
 settings = spec["settings"]
 settings["reward"] = {
     "expression": "x-cost*a*a",
@@ -73,6 +75,8 @@ Run `python -m notebook gq-starter/GQ_tool.ipynb` from the activated environment
 | Public | `publication,macro_W` | Actual publication period and public value. Include a unit key and select the unit-specific option if this is an individual proxy. |
 
 Clear **Use the built-in small example** to supply your CSVs. Map the example roles using `gq-starter/settings.json` or inspect the complete files in [examples/starter](../examples/starter/). Each unit/date pair must be unique. Use a single clock for decisions, successor releases and public observations. A transition recorded at `t` enters the fit only after its successor is released. GQ joins the current and successor public values by their actual publication clocks. Check the displayed calendar when you use date labels.
+
+Exports record how the inputs were loaded. A supplied CSV can contain model-generated data.
 
 Confirm the fixed payoff form and all numerical parameters. The form can use the supplied state, public input, previous actual action and trial action. Set `learn_start < learn_end <= start <= end`, with `learn_end` exclusive for training dates, and select the query unit. Choose a feasible candidate menu on the increasing scalar action grid, a discount `β`, planning horizon `H` and historical rolling window `h`. The workbench uses a zero terminal continuation value.
 

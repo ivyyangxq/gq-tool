@@ -3,7 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
 import hashlib,json,cloudpickle
-import numpy as np,pandas as pd
+import pandas as pd
 from pinc_toolbox.product import PanelSession,frame_digest
 
 class InstalledPanelSession(PanelSession):
@@ -22,6 +22,15 @@ class InstalledPanelSession(PanelSession):
                     raise ValueError(f'Existing record changed: {key}, {col}')
         combined=new.combine_first(old).reset_index().sort_values(keys,kind='stable').reset_index(drop=True)
         combined.attrs=deepcopy(history.attrs)
+        previous_files = self.history.attrs.get('input_files', {})
+        if previous_files:
+            combined.attrs['input_files'] = deepcopy(previous_files)
+        previous_origin = self.history.attrs.get('input_origin')
+        if (previous_origin in {'built_in_simulation', 'contains_built_in_simulation'}
+                or previous_files.get('source') == 'built-in engineering example; not scientific evidence'):
+            combined.attrs['input_origin'] = 'contains_built_in_simulation'
+        elif previous_origin is not None:
+            combined.attrs['input_origin'] = previous_origin
         previous=deepcopy(self.identity);self.history=combined;self.identity['history']=frame_digest(combined)
         self.ingestion_log=getattr(self,'ingestion_log',[])+[{'previous_identity':previous,'identity':deepcopy(self.identity),'next_date':self.next_date}]
         self.evidence=None # A previous source binding cannot authorize newly supplied data.
@@ -61,10 +70,16 @@ def install(ui):
     def ingested(_):
         def op():
             from pinc_toolbox.product import prepare_panel
-            panel=pd.read_csv(Path(ui.panel_path.value).expanduser(),float_precision='round_trip');public=pd.read_csv(Path(ui.macro_path.value).expanduser(),float_precision='round_trip')
+            panel_path = Path(ui.panel_path.value).expanduser()
+            public_path = Path(ui.macro_path.value).expanduser()
+            panel = pd.read_csv(panel_path, float_precision='round_trip')
+            public = pd.read_csv(public_path, float_precision='round_trip')
             attrs=ui.session.history.attrs;mapping=attrs['column_mapping'];public_map=attrs['public_series_mapping']
             history=prepare_panel(panel,public,mapping,public_map['value'],public_map['publication'],macro_unit=public_map['unit_key'])
-            history.attrs.update(column_mapping=mapping,public_series_mapping=public_map)
+            history.attrs.update(
+                column_mapping=mapping, public_series_mapping=public_map,
+                last_ingested_files={'panel': str(panel_path), 'public_series': str(public_path)},
+            )
             print(ui.session.ingest(history));ui.history=ui.session.history
         ui._safe(op)
     save.on_click(saved);resume.on_click(restored);ingest.on_click(ingested)

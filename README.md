@@ -6,14 +6,14 @@ The toolbox accompanies [*Prediction Is Not Control*](https://xueqingyang.com/re
 
 ## Install and open
 
-Use Python 3.10 or later. Download `gq_tool-1.0.3-py3-none-any.whl` from the [v1.0.3 release](https://github.com/ivyyangxq/gq-tool/releases/tag/v1.0.3). From the download directory, run:
+Use Python 3.10 or later. Download `gq_tool-1.0.4-py3-none-any.whl` from the [v1.0.4 release](https://github.com/ivyyangxq/gq-tool/releases/tag/v1.0.4). From the download directory, run:
 
 ```sh
 python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
 # Windows: .venv\Scripts\activate
-python -m pip install ./gq_tool-1.0.3-py3-none-any.whl
+python -m pip install ./gq_tool-1.0.4-py3-none-any.whl
 gq-tool --check
 gq-tool
 ```
@@ -22,7 +22,7 @@ gq-tool
 
 ## Run the built-in example
 
-1. Keep **Use the built-in small example** selected.
+1. Select **Use the built-in small example**.
 2. Click **1 Load data and configure columns**, then **2 Confirm mappings and timeline**.
 3. Select **Same action as the mapped historical actual action; optimize candidate values** and confirm the inputs with **3a**. Enter `x-cost*a*a` and confirm the form with **3b**. Set `cost` to a fixed value of `2`, tick the confirmation checkbox and click **3c Confirm all parameters and fix reward**.
 4. Click **4 Create fixed-objective session**, then **Advance one period** or **Run remaining periods**.
@@ -37,7 +37,7 @@ python -m notebook gq-starter/GQ_tool.ipynb
 
 ## Use your own model and data
 
-Import the panel CSV and any public-input CSV. Map the state variables, actual actions, previous actual actions, next-period states and outcome-release dates. Specify the payoff, its parameters, feasible actions, discount factor and planning horizon. The [Python and Jupyter guide](https://github.com/ivyyangxq/gq-tool/blob/main/docs/START_HERE.md) explains the data format and the steps for change detection, source diagnosis and online repair, including their observation and calibration requirements.
+Import the panel CSV and any public-input CSV. If you switch the input mode or edit a path, load the inputs again before confirming the mappings. Map the state variables, actual actions, previous actual actions, next-period states and outcome-release dates. Specify the payoff, its parameters, feasible actions, discount factor and planning horizon. The [Python and Jupyter guide](https://github.com/ivyyangxq/gq-tool/blob/main/docs/START_HERE.md) explains the data format and the steps for change detection, source diagnosis and online repair, including their observation and calibration requirements.
 
 The [command and equation reference](https://github.com/ivyyangxq/gq-tool/blob/main/docs/COMMANDS.md) connects the paper's calculations to the buttons, Python calls and output fields.
 

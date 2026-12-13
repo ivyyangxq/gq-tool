@@ -7,6 +7,7 @@ from pinc_toolbox.tool_cli import _temporary_kernel
 out=Path(tempfile.mkdtemp(prefix='gq-launch-test-'));example=out/'example'
 subprocess.run([sys.executable,'-m','pinc_toolbox.tool_cli','--copy-example',str(example)],check=True)
 assert all((example/x).is_file() for x in ['panel.csv','public.csv','settings.json','GQ_tool.ipynb','START_HERE.md'])
+assert json.loads((example/'settings.json').read_text())['input_origin']=='built_in_simulation'
 original=(example/'panel.csv').read_bytes();refusal=subprocess.run([sys.executable,'-m','pinc_toolbox.tool_cli','--copy-example',str(example)],capture_output=True);assert refusal.returncode!=0 and (example/'panel.csv').read_bytes()==original
 runtime=out/'runtime';env=_temporary_kernel(runtime)
 spec=json.loads((runtime/'share/jupyter/kernels/gq-tool/kernel.json').read_text());assert spec['argv'][0]==sys.executable

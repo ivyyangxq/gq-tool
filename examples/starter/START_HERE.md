@@ -11,7 +11,7 @@ python -m venv .venv
 # macOS / Linux
 source .venv/bin/activate
 # Windows: .venv\Scripts\activate
-python -m pip install /path/to/gq_tool-1.0.3-py3-none-any.whl
+python -m pip install /path/to/gq_tool-1.0.4-py3-none-any.whl
 gq-tool --check
 gq-tool
 ```
@@ -31,7 +31,7 @@ For notebooks opened manually, select the environment containing gq-tool. If nec
 
 ## First run: the small example
 
-Keep **Use the built-in small example** selected. Click **1 Load data and configure columns**, then **2 Confirm mappings and timeline**. Keep the default learning interval and grid.
+Select **Use the built-in small example**. Click **1 Load data and configure columns**, then **2 Confirm mappings and timeline**. Keep the default learning interval and grid.
 
 1. Confirm the supplied inputs and that action has the same meaning as the logged actual action.
 2. Enter a reward form, such as `x-cost*a*a`.

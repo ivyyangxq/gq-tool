@@ -12,7 +12,8 @@ def execute(request, *, directory=None):
     def path(value):
         candidate = Path(value).expanduser()
         return candidate if candidate.is_absolute() else base / candidate
-    if request.get('demo') is True:
+    demo = request.get('demo') is True
+    if demo:
         panel, macro, mapping = demo_data()
         history = prepare_panel(panel, macro, mapping, 'macro_W', 'publication')
         settings = demo_settings()
@@ -23,6 +24,7 @@ def execute(request, *, directory=None):
                                 request['macro_value'], request['macro_release'],
                                 macro_unit=request.get('macro_unit'))
         settings = request.get('settings')
+    history.attrs['input_origin'] = 'built_in_simulation' if demo else 'supplied_csv'
     if 'resume_report' in request:
         saved = request['resume_report']
         if isinstance(saved, str):

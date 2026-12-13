@@ -1,4 +1,5 @@
 {
+  "input_origin": "built_in_simulation",
   "panel_mapping": {
     "path_id": "unit",
     "period": "date",
